@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>반별 학습 비교 - YBM 수학 문제은행</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Toto, sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* 사이드바 */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 30px;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-logo h1 {
+            font-size: 22px;
+            margin-bottom: 8px;
+        }
+
+        .sidebar-logo p {
+            opacity: 0.9;
+            font-size: 13px;
+            margin-bottom: 30px;
+        }
+
+        .menu-section {
+            margin-bottom: 25px;
+        }
+
+        .menu-section-title {
+            font-size: 12px;
+            opacity: 0.7;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .menu-item {
+            display: block;
+            padding: 12px 15px;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            margin-bottom: 5px;
+            transition: all 0.3s;
+            background: rgba(255,255,255,0.1);
+        }
+
+        .menu-item:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateX(5px);
+        }
+
+        .menu-item.active {
+            background: rgba(255,255,255,0.25);
+            font-weight: 600;
+        }
+
+        /* 메인 콘텐츠 */
+        .main-content {
+            margin-left: 280px;
+            flex: 1;
+            padding: 40px;
+        }
+
+        .page-header {
+            margin-bottom: 30px;
+        }
+
+        .page-header h2 {
+            font-size: 28px;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+
+        .breadcrumb {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+
+        .breadcrumb a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        /* 인사이트 카드 */
+        /* 비교 섹션 */
+        .comparison-section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            color: #2c3e50;
+            margin-bottom: 25px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* 반별 성취도 */
+        .class-achievement {
+            display: grid;
+            gap: 15px;
+        }
+
+        .achievement-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+
+        .achievement-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .achievement-rank {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .rank-1 {
+            background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+            color: white;
+        }
+
+        .rank-2 {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            color: #2c3e50;
+        }
+
+        .rank-3 {
+            background: linear-gradient(135deg, #d299c2 0%, #fef9d7 100%);
+            color: #2c3e50;
+        }
+
+        .rank-other {
+            background: #e0e0e0;
+            color: #2c3e50;
+        }
+
+        .achievement-class {
+            flex: 1;
+            font-size: 18px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .achievement-score {
+            font-size: 24px;
+            font-weight: 700;
+            color: #667eea;
+            margin-right: 10px;
+        }
+
+        .achievement-bar-container {
+            flex: 2;
+            height: 30px;
+            background: #e9ecef;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .achievement-bar {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 10px;
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+            transition: width 1s ease;
+        }
+
+        /* 난이도별 정답률 */
+        .difficulty-comparison {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .difficulty-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+        }
+
+        .difficulty-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .difficulty-bars {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .difficulty-bar-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .difficulty-class-label {
+            width: 60px;
+            font-size: 13px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .difficulty-bar-bg {
+            flex: 1;
+            height: 25px;
+            background: #e0e0e0;
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .difficulty-bar-fill {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 8px;
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+            transition: width 1s ease;
+        }
+
+        .difficulty-easy .difficulty-bar-fill {
+            background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+        }
+
+        .difficulty-medium .difficulty-bar-fill {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+        }
+
+        .difficulty-hard .difficulty-bar-fill {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+        }
+
+        /* 핵심 개념별 취약도 */
+        .concept-comparison {
+            display: grid;
+            gap: 15px;
+        }
+
+        .concept-row {
+            display: grid;
+            grid-template-columns: 200px 1fr;
+            gap: 20px;
+            align-items: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .concept-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .concept-classes {
+            display: flex;
+            gap: 10px;
+        }
+
+        .concept-class-item {
+            flex: 1;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .concept-class-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .concept-class-name {
+            font-size: 12px;
+            color: #555;
+            margin-bottom: 5px;
+        }
+
+        .concept-class-rate {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .weakness-high {
+            background: #ffe0e0;
+            border: 2px solid #ff6b6b;
+        }
+
+        .weakness-high .concept-class-rate {
+            color: #c92a2a;
+        }
+
+        .weakness-medium {
+            background: #fff3e0;
+            border: 2px solid #ffa726;
+        }
+
+        .weakness-medium .concept-class-rate {
+            color: #e65100;
+        }
+
+        .weakness-low {
+            background: #e8f5e9;
+            border: 2px solid #66bb6a;
+        }
+
+        .weakness-low .concept-class-rate {
+            color: #2e7d32;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+                <!-- 사이드바 -->
+        <div class="sidebar">
+            <div class="sidebar-logo">
+                <h1>🎯 YBM 수학 문제은행</h1>
+                <p>AI 기반 맞춤형 문제 생성 시스템</p>
+            </div>
+
+            <div class="menu-section">
+                <div class="menu-section-title">학급 관리</div>
+                <a href="teacher-create.html" class="menu-item">
+                    ➕ 학급 생성
+                </a>
+                <a href="teacher-class-list.html" class="menu-item">
+                    🏫 학급 목록
+                </a>
+            </div>
+
+            <div class="menu-section">
+                <div class="menu-section-title">평가 관리</div>
+                <a href="teacher-select-content.html" class="menu-item">
+                    📝 문제 출제
+                </a>
+                <a href="teacher-history.html" class="menu-item">
+                    📋 평가 결과
+                </a>
+                <a href="teacher-class-comparison.html" class="menu-item active">
+                    📊 반별 학습 비교
+                </a>
+            </div>
+
+            <div class="menu-section">
+                <div class="menu-section-title">학생 관리</div>
+                <a href="teacher-student-list.html" class="menu-item">
+                    👨‍🎓 학생 목록
+                </a>
+                <a href="teacher-student-record.html" class="menu-item">
+                    📊 개인별 성적
+                </a>
+            </div>
+        </div><!-- 메인 콘텐츠 -->
+        <div class="main-content">
+            <div class="page-header">
+                <h2>📊 반별 학습 비교</h2>
+                <div class="breadcrumb">
+                    <a href="teacher-class-list.html">홈</a> / 평가 관리 / 반별 학습 비교
+                </div>
+            </div>
+
+            <!-- 1. 반별 평균 성취도 -->
+            <div class="comparison-section">
+                <div class="section-title">📈 1. 반별 평균 성취도</div>
+                <div class="class-achievement" id="classAchievement">
+                    <!-- 동적으로 생성 -->
+                </div>
+            </div>
+
+            <!-- 2. 난이도별 정답률 -->
+            <div class="comparison-section">
+                <div class="section-title">🎯 2. 난이도별 정답률 비교</div>
+                <div class="difficulty-comparison">
+                    <div class="difficulty-card difficulty-easy">
+                        <div class="difficulty-title">😊 하 (쉬움)</div>
+                        <div class="difficulty-bars" id="easyBars">
+                            <!-- 동적으로 생성 -->
+                        </div>
+                    </div>
+                    <div class="difficulty-card difficulty-medium">
+                        <div class="difficulty-title">😐 중 (보통)</div>
+                        <div class="difficulty-bars" id="mediumBars">
+                            <!-- 동적으로 생성 -->
+                        </div>
+                    </div>
+                    <div class="difficulty-card difficulty-hard">
+                        <div class="difficulty-title">😓 상 (어려움)</div>
+                        <div class="difficulty-bars" id="hardBars">
+                            <!-- 동적으로 생성 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. 핵심 개념별 취약도 -->
+            <div class="comparison-section">
+                <div class="section-title">🔬 3. 핵심 개념별 취약도 분석</div>
+                <div class="concept-comparison" id="conceptComparison">
+                    <!-- 동적으로 생성 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 데이터
+        const classData = [
+            { class: '1-2반', score: 82.3, easy: 95, medium: 82, hard: 65 },
+            { class: '1-1반', score: 78.5, easy: 90, medium: 78, hard: 60 },
+            { class: '2-1반', score: 75.8, easy: 88, medium: 75, hard: 58 },
+            { class: '3-2반', score: 71.4, easy: 85, medium: 70, hard: 52 },
+            { class: '2-3반', score: 68.9, easy: 82, medium: 68, hard: 48 }
+        ];
+
+        const conceptData = [
+            { 
+                concept: '소인수분해',
+                classes: [
+                    { name: '1-1반', rate: 85 },
+                    { name: '1-2반', rate: 92 },
+                    { name: '2-1반', rate: 78 },
+                    { name: '2-3반', rate: 65 },
+                    { name: '3-2반', rate: 72 }
+                ]
+            },
+            { 
+                concept: '최대공약수',
+                classes: [
+                    { name: '1-1반', rate: 80 },
+                    { name: '1-2반', rate: 88 },
+                    { name: '2-1반', rate: 75 },
+                    { name: '2-3반', rate: 58 },
+                    { name: '3-2반', rate: 68 }
+                ]
+            },
+            { 
+                concept: '최소공배수',
+                classes: [
+                    { name: '1-1반', rate: 75 },
+                    { name: '1-2반', rate: 85 },
+                    { name: '2-1반', rate: 72 },
+                    { name: '2-3반', rate: 62 },
+                    { name: '3-2반', rate: 70 }
+                ]
+            },
+            { 
+                concept: '지수법칙',
+                classes: [
+                    { name: '1-1반', rate: 70 },
+                    { name: '1-2반', rate: 78 },
+                    { name: '2-1반', rate: 68 },
+                    { name: '2-3반', rate: 55 },
+                    { name: '3-2반', rate: 65 }
+                ]
+            },
+            { 
+                concept: '소수의 성질',
+                classes: [
+                    { name: '1-1반', rate: 82 },
+                    { name: '1-2반', rate: 90 },
+                    { name: '2-1반', rate: 80 },
+                    { name: '2-3반', rate: 70 },
+                    { name: '3-2반', rate: 75 }
+                ]
+            }
+        ];
+
+        // 1. 반별 평균 성취도 렌더링
+        function renderClassAchievement() {
+            const container = document.getElementById('classAchievement');
+            container.innerHTML = classData.map((c, index) => {
+                const rankClass = index === 0 ? 'rank-1' : index === 1 ? 'rank-2' : index === 2 ? 'rank-3' : 'rank-other';
+                return `
+                    <div class="achievement-item">
+                        <div class="achievement-rank ${rankClass}">${index + 1}</div>
+                        <div class="achievement-class">${c.class}</div>
+                        <div class="achievement-score">${c.score}점</div>
+                        <div class="achievement-bar-container">
+                            <div class="achievement-bar" style="width: ${c.score}%">
+                                ${c.score}%
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 2. 난이도별 정답률 렌더링
+        function renderDifficultyComparison() {
+            const easyContainer = document.getElementById('easyBars');
+            const mediumContainer = document.getElementById('mediumBars');
+            const hardContainer = document.getElementById('hardBars');
+
+            easyContainer.innerHTML = classData.map(c => `
+                <div class="difficulty-bar-item">
+                    <div class="difficulty-class-label">${c.class}</div>
+                    <div class="difficulty-bar-bg">
+                        <div class="difficulty-bar-fill" style="width: ${c.easy}%">
+                            ${c.easy}%
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            mediumContainer.innerHTML = classData.map(c => `
+                <div class="difficulty-bar-item">
+                    <div class="difficulty-class-label">${c.class}</div>
+                    <div class="difficulty-bar-bg">
+                        <div class="difficulty-bar-fill" style="width: ${c.medium}%">
+                            ${c.medium}%
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            hardContainer.innerHTML = classData.map(c => `
+                <div class="difficulty-bar-item">
+                    <div class="difficulty-class-label">${c.class}</div>
+                    <div class="difficulty-bar-bg">
+                        <div class="difficulty-bar-fill" style="width: ${c.hard}%">
+                            ${c.hard}%
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 3. 핵심 개념별 취약도 렌더링
+        function renderConceptComparison() {
+            const container = document.getElementById('conceptComparison');
+            container.innerHTML = conceptData.map(concept => {
+                const classItems = concept.classes.map(c => {
+                    let weaknessClass = 'weakness-low';
+                    if (c.rate < 70) weaknessClass = 'weakness-high';
+                    else if (c.rate < 80) weaknessClass = 'weakness-medium';
+                    
+                    return `
+                        <div class="concept-class-item ${weaknessClass}">
+                            <div class="concept-class-name">${c.name}</div>
+                            <div class="concept-class-rate">${c.rate}%</div>
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="concept-row">
+                        <div class="concept-name">${concept.concept}</div>
+                        <div class="concept-classes">
+                            ${classItems}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 초기 렌더링
+        renderClassAchievement();
+        renderDifficultyComparison();
+        renderConceptComparison();
+    </script>
+</body>
+</html>

@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>학급 목록 - YBM 수학 문제은행</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Toto, sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* 사이드바 */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 30px;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-logo h1 {
+            font-size: 22px;
+            margin-bottom: 8px;
+        }
+
+        .sidebar-logo p {
+            opacity: 0.9;
+            font-size: 13px;
+            margin-bottom: 30px;
+        }
+
+        .menu-section {
+            margin-bottom: 25px;
+        }
+
+        .menu-section-title {
+            font-size: 12px;
+            opacity: 0.7;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .menu-item {
+            display: block;
+            padding: 12px 15px;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            margin-bottom: 5px;
+            transition: all 0.3s;
+            background: rgba(255,255,255,0.1);
+        }
+
+        .menu-item:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateX(5px);
+        }
+
+        .menu-item.active {
+            background: rgba(255,255,255,0.25);
+            font-weight: 600;
+        }
+
+        /* 메인 콘텐츠 */
+        .main-content {
+            margin-left: 280px;
+            flex: 1;
+            padding: 40px 60px;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .page-title h2 {
+            font-size: 32px;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+
+        .page-title p {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+
+        .btn-new-class {
+            padding: 14px 28px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-new-class:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        /* 필터 바 */
+        .filter-bar {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .filter-group {
+            flex: 1;
+        }
+
+        .filter-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #7f8c8d;
+            margin-bottom: 8px;
+        }
+
+        .filter-group select,
+        .filter-group input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 2px solid #e1e8ed;
+            border-radius: 10px;
+            font-size: 14px;
+            background: white;
+        }
+
+        .filter-group select:focus,
+        .filter-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        /* 학급 그리드 */
+        .class-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+        }
+
+        .class-card {
+            background: white;
+            border: 2px solid #e1e8ed;
+            border-radius: 16px;
+            padding: 30px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .class-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            transform: translateY(-5px);
+        }
+
+        .class-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 20px;
+        }
+
+        .class-name {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .class-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .class-info {
+            margin: 20px 0;
+        }
+
+        .info-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 12px 0;
+            font-size: 14px;
+            color: #4a5568;
+        }
+
+        .info-icon {
+            font-size: 16px;
+            width: 24px;
+        }
+
+        .class-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+            padding-top: 20px;
+            border-top: 2px solid #f0f3f7;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: #7f8c8d;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .class-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .action-btn {
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #f0f3f7;
+            color: #2c3e50;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+        }
+
+        .class-menu {
+            position: relative;
+        }
+
+        .menu-toggle {
+            background: #f0f3f7;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            color: #7f8c8d;
+            transition: all 0.3s;
+        }
+
+        .menu-toggle:hover {
+            background: #e1e8ed;
+            color: #2c3e50;
+        }
+
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            top: 40px;
+            right: 0;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+            min-width: 160px;
+            z-index: 100;
+        }
+
+        .dropdown-menu.show {
+            display: block;
+        }
+
+        .dropdown-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #2c3e50;
+            transition: all 0.2s;
+        }
+
+        .dropdown-item:first-child {
+            border-radius: 10px 10px 0 0;
+        }
+
+        .dropdown-item:last-child {
+            border-radius: 0 0 10px 10px;
+        }
+
+        .dropdown-item:hover {
+            background: #f8f9fa;
+        }
+
+        .dropdown-item.delete {
+            color: #e74c3c;
+        }
+
+        .dropdown-item.delete:hover {
+            background: #fee;
+        }
+
+        /* 빈 상태 */
+        .empty-state {
+            text-align: center;
+            padding: 100px 20px;
+            grid-column: 1 / -1;
+        }
+
+        .empty-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+
+        .empty-state h3 {
+            font-size: 24px;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            font-size: 16px;
+            color: #7f8c8d;
+            margin-bottom: 30px;
+        }
+
+        .btn-create-first {
+            padding: 16px 32px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+                <!-- 사이드바 -->
+        <div class="sidebar">
+            <div class="sidebar-logo">
+                <h1>🎯 YBM 수학 문제은행</h1>
+                <p>AI 기반 맞춤형 문제 생성 시스템</p>
+            </div>
+
+            <div class="menu-section">
+                <div class="menu-section-title">학급 관리</div>
+                <a href="teacher-create.html" class="menu-item">
+                    ➕ 학급 생성
+                </a>
+                <a href="teacher-class-list.html" class="menu-item active">
+                    🏫 학급 목록
+                </a>
+            </div>
+
+            <div class="menu-section">
+                <div class="menu-section-title">평가 관리</div>
+                <a href="teacher-select-content.html" class="menu-item">
+                    📝 문제 출제
+                </a>
+                <a href="teacher-history.html" class="menu-item">
+                    📋 평가 결과
+                </a>
+                <a href="teacher-class-comparison.html" class="menu-item">
+                    📊 반별 학습 비교
+                </a>
+            </div>
+
+            <div class="menu-section">
+                <div class="menu-section-title">학생 관리</div>
+                <a href="teacher-student-list.html" class="menu-item">
+                    👨‍🎓 학생 목록
+                </a>
+                <a href="teacher-student-record.html" class="menu-item">
+                    📊 개인별 성적
+                </a>
+            </div>
+        </div><!-- 메인 콘텐츠 -->
+        <div class="main-content">
+            <div class="top-bar">
+                <div class="page-title">
+                    <h2>🏫 학급 목록</h2>
+                    <p>생성된 학급을 관리하고 문제를 출제할 수 있습니다</p>
+                </div>
+                <button class="btn-new-class" onclick="createNewClass()">
+                    ➕ 새 학급 생성
+                </button>
+            </div>
+
+            <div class="filter-bar">
+                <div class="filter-group">
+                    <label>🔍 학년 필터</label>
+                    <select id="gradeFilter" onchange="applyFilters()">
+                        <option value="">전체</option>
+                        <option value="1">1학년</option>
+                        <option value="2">2학년</option>
+                        <option value="3">3학년</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>📖 교과서 필터</label>
+                    <select id="textbookFilter" onchange="applyFilters()">
+                        <option value="">전체</option>
+                        <option value="middle">중학교</option>
+                        <option value="high">고등학교</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>🔍 검색</label>
+                    <input type="text" id="searchInput" placeholder="학급명 또는 반 번호..." oninput="applyFilters()">
+                </div>
+            </div>
+
+            <div class="class-grid" id="classGrid">
+                <!-- 학급 카드들이 동적으로 생성됩니다 -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 단원 및 차시 데이터
+        const unitData = {
+            'middle1': ['I. 자연수의 성질', 'II. 정수와 유리수', 'III. 문자와 식', 'IV. 좌표평면과 그래프'],
+            'middle2': ['I. 유리수와 순환소수', 'II. 식의 계산', 'III. 일차부등식', 'IV. 연립일차방정식'],
+            'middle3': ['I. 제곱근과 실수', 'II. 다항식의 곱셈과 인수분해', 'III. 이차방정식', 'IV. 이차함수'],
+            'high1': ['I. 다항식', 'II. 방정식과 부등식', 'III. 도형의 방정식'],
+            'high2': ['I. 집합과 명제', 'II. 함수', 'III. 경우의 수'],
+            'high3': ['I. 지수함수와 로그함수', 'II. 삼각함수', 'III. 수열'],
+            'high4': ['I. 함수의 극한과 연속', 'II. 미분', 'III. 적분']
+        };
+
+        const chapterData = {
+            'I. 자연수의 성질': ['1. 소인수분해', '2. 최대공약수와 최소공배수', '3. 정수와 유리수'],
+            'II. 정수와 유리수': ['1. 정수와 유리수', '2. 정수와 유리수의 계산', '3. 수의 대소 관계'],
+            'III. 문자와 식': ['1. 문자의 사용과 식의 계산', '2. 일차방정식', '3. 일차방정식의 활용'],
+            'IV. 좌표평면과 그래프': ['1. 순서쌍과 좌표', '2. 그래프와 그 해석', '3. 정비례와 반비례'],
+            'I. 유리수와 순환소수': ['1. 유리수와 순환소수', '2. 지수법칙'],
+            'II. 식의 계산': ['1. 식의 계산', '2. 등식의 변형'],
+            'III. 일차부등식': ['1. 일차부등식', '2. 일차부등식의 활용'],
+            'IV. 연립일차방정식': ['1. 연립일차방정식', '2. 연립일차방정식의 활용'],
+            'I. 제곱근과 실수': ['1. 제곱근과 실수', '2. 근호를 포함한 식의 계산'],
+            'II. 다항식의 곱셈과 인수분해': ['1. 다항식의 곱셈', '2. 인수분해'],
+            'III. 이차방정식': ['1. 이차방정식', '2. 이차방정식의 활용'],
+            'IV. 이차함수': ['1. 이차함수', '2. 이차함수의 그래프'],
+            'I. 다항식': ['1. 다항식의 연산', '2. 나머지정리와 인수분해'],
+            'II. 방정식과 부등식': ['1. 복소수와 이차방정식', '2. 이차방정식과 이차함수', '3. 여러 가지 방정식', '4. 여러 가지 부등식'],
+            'III. 도형의 방정식': ['1. 평면좌표', '2. 직선의 방정식', '3. 원의 방정식', '4. 도형의 이동'],
+            'I. 집합과 명제': ['1. 집합', '2. 명제'],
+            'II. 함수': ['1. 함수', '2. 유리함수와 무리함수'],
+            'III. 경우의 수': ['1. 경우의 수', '2. 순열과 조합'],
+            'I. 지수함수와 로그함수': ['1. 지수', '2. 로그', '3. 지수함수와 로그함수'],
+            'II. 삼각함수': ['1. 삼각함수', '2. 삼각함수의 그래프', '3. 삼각함수의 활용'],
+            'III. 수열': ['1. 등차수열과 등비수열', '2. 수열의 합', '3. 수학적 귀납법'],
+            'I. 함수의 극한과 연속': ['1. 함수의 극한', '2. 함수의 연속'],
+            'II. 미분': ['1. 미분계수와 도함수', '2. 도함수의 활용'],
+            'III. 적분': ['1. 부정적분', '2. 정적분', '3. 정적분의 활용']
+        };
+
+        // 학급 데이터 (실제로는 서버나 localStorage에서 가져옴)
+        function getClassData() {
+            let classList = JSON.parse(localStorage.getItem('classList') || '[]');
+            let classDetails = JSON.parse(localStorage.getItem('classDetails') || '{}');
+            
+            // localStorage가 비어있으면 예시 데이터 생성
+            if (classList.length === 0) {
+                classList = ['1-1', '1-2', '2-1', '2-3', '3-2'];
+                classDetails = {
+                    '1-1': { textbook: '중학교 수학 1', textbookCode: 'middle1', createdDate: '2024-12-15', studentCount: 28, sessionCount: 5, avgScore: 78.5 },
+                    '1-2': { textbook: '중학교 수학 1', textbookCode: 'middle1', createdDate: '2024-12-16', studentCount: 25, sessionCount: 4, avgScore: 82.3 },
+                    '2-1': { textbook: '중학교 수학 2', textbookCode: 'middle2', createdDate: '2024-12-18', studentCount: 30, sessionCount: 6, avgScore: 75.8 },
+                    '2-3': { textbook: '중학교 수학 2', textbookCode: 'middle2', createdDate: '2024-12-20', studentCount: 27, sessionCount: 3, avgScore: 68.9 },
+                    '3-2': { textbook: '중학교 수학 3', textbookCode: 'middle3', createdDate: '2024-12-22', studentCount: 26, sessionCount: 2, avgScore: 71.4 }
+                };
+                localStorage.setItem('classList', JSON.stringify(classList));
+                localStorage.setItem('classDetails', JSON.stringify(classDetails));
+            }
+            
+            return classList.map(classCode => {
+                const [grade, classNum] = classCode.split('-');
+                const details = classDetails[classCode] || {};
+                
+                return {
+                    code: classCode,
+                    grade: grade,
+                    classNum: classNum,
+                    name: `${grade}학년 ${classNum}반`,
+                    textbook: details.textbook || '중학교 수학 1',
+                    textbookCode: details.textbookCode || 'middle1',
+                    createdDate: details.createdDate || '2024-12-20',
+                    studentCount: details.studentCount || Math.floor(Math.random() * 10) + 15,
+                    sessionCount: details.sessionCount || Math.floor(Math.random() * 8),
+                    avgScore: details.avgScore || (Math.random() * 30 + 65).toFixed(1)
+                };
+            });
+        }
+
+        let allClasses = getClassData();
+
+        function renderClasses(classes) {
+            const grid = document.getElementById('classGrid');
+            
+            if (classes.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📚</div>
+                        <h3>생성된 학급이 없습니다</h3>
+                        <p>첫 번째 학급을 생성하고 문제를 출제해보세요</p>
+                        <button class="btn-create-first" onclick="createNewClass()">
+                            ➕ 첫 학급 만들기
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = classes.map(c => `
+                <div class="class-card" onclick="viewClassDetail('${c.code}')">
+                    <div class="class-header">
+                        <div class="class-name">${c.name}</div>
+                        <div class="class-menu" onclick="event.stopPropagation()">
+                            <button class="menu-toggle" onclick="toggleMenu('${c.code}')">⋮</button>
+                            <div class="dropdown-menu" id="menu-${c.code}">
+                                <div class="dropdown-item" onclick="editClass('${c.code}')">✏️ 수정</div>
+                                <div class="dropdown-item" onclick="viewStats('${c.code}')">📊 통계</div>
+                                <div class="dropdown-item delete" onclick="deleteClass('${c.code}')">🗑️ 삭제</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="class-info">
+                        <div class="info-row">
+                            <span class="info-icon">📖</span>
+                            <span>${c.textbook}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-icon">📅</span>
+                            <span>생성일: ${c.createdDate}</span>
+                        </div>
+                    </div>
+
+                    <div class="class-stats">
+                        <div class="stat-item">
+                            <div class="stat-label">학생 수</div>
+                            <div class="stat-value">${c.studentCount}</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">세션 수</div>
+                            <div class="stat-value">${c.sessionCount}</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">평균 점수</div>
+                            <div class="stat-value">${c.avgScore}점</div>
+                        </div>
+                    </div>
+
+                    <div class="class-actions" onclick="event.stopPropagation()">
+                        <button class="action-btn btn-primary" onclick="createQuestion('${c.code}', '${c.name}', '${c.textbookCode}', '${c.textbook}')">
+                            📝 문제 출제
+                        </button>
+                        <button class="action-btn btn-secondary" onclick="viewHistory('${c.code}')">
+                            📋 이력 보기
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            // 통계 업데이트
+        }
+
+        function applyFilters() {
+            const gradeFilter = document.getElementById('gradeFilter').value;
+            const textbookFilter = document.getElementById('textbookFilter').value;
+            const searchText = document.getElementById('searchInput').value.toLowerCase();
+
+            let filtered = allClasses;
+
+            if (gradeFilter) {
+                filtered = filtered.filter(c => c.grade === gradeFilter);
+            }
+
+            if (textbookFilter) {
+                filtered = filtered.filter(c => c.textbookCode.startsWith(textbookFilter));
+            }
+
+            if (searchText) {
+                filtered = filtered.filter(c => 
+                    c.name.toLowerCase().includes(searchText) || 
+                    c.classNum.includes(searchText)
+                );
+            }
+
+            renderClasses(filtered);
+        }
+
+        function toggleMenu(classCode) {
+            const menu = document.getElementById(`menu-${classCode}`);
+            document.querySelectorAll('.dropdown-menu').forEach(m => {
+                if (m !== menu) m.classList.remove('show');
+            });
+            menu.classList.toggle('show');
+        }
+
+        function createNewClass() {
+            window.location.href = 'teacher-create.html';
+        }
+
+        function createQuestion(code, name, textbookCode, textbookName) {
+            // 학급 정보를 세션에 저장하고 문제 출제 페이지로 이동
+            sessionStorage.setItem('selectedClass', JSON.stringify({
+                classRoom: code,
+                classText: name,
+                textbook: textbookCode,
+                textbookText: textbookName,
+                unitData: unitData,
+                chapterData: chapterData
+            }));
+            window.location.href = 'teacher-select-content.html';
+        }
+
+        function viewClassDetail(code) {
+            console.log('학급 상세:', code);
+        }
+
+        function editClass(code) {
+            console.log('학급 수정:', code);
+        }
+
+        function viewStats(code) {
+            console.log('학급 통계:', code);
+        }
+
+        function viewHistory(code) {
+            console.log('학급 이력:', code);
+            window.location.href = 'teacher-history.html';
+        }
+
+        function deleteClass(code) {
+            if (confirm('정말 이 학급을 삭제하시겠습니까?\n모든 세션 이력도 함께 삭제됩니다.')) {
+                let classList = JSON.parse(localStorage.getItem('classList') || '[]');
+                classList = classList.filter(c => c !== code);
+                localStorage.setItem('classList', JSON.stringify(classList));
+                
+                allClasses = getClassData();
+                applyFilters();
+                console.log('학급 삭제:', code);
+            }
+        }
+
+        // 외부 클릭시 메뉴 닫기
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.class-menu')) {
+                document.querySelectorAll('.dropdown-menu').forEach(m => m.classList.remove('show'));
+            }
+        });
+
+        // 초기 렌더링
+        renderClasses(allClasses);
+    </script>
+</body>
+</html>

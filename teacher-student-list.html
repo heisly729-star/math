@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>학생 목록 - YBM 수학 문제은행</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Toto, sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* 사이드바 */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 30px;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-logo h1 {
+            font-size: 22px;
+            margin-bottom: 8px;
+        }
+
+        .sidebar-logo p {
+            opacity: 0.9;
+            font-size: 13px;
+            margin-bottom: 30px;
+        }
+
+        .menu-section {
+            margin-bottom: 25px;
+        }
+
+        .menu-section-title {
+            font-size: 12px;
+            opacity: 0.7;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .menu-item {
+            display: block;
+            padding: 12px 15px;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            margin-bottom: 5px;
+            transition: all 0.3s;
+            background: rgba(255,255,255,0.1);
+        }
+
+        .menu-item:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateX(5px);
+        }
+
+        .menu-item.active {
+            background: rgba(255,255,255,0.25);
+            font-weight: 600;
+        }
+
+        /* 메인 콘텐츠 */
+        .main-content {
+            margin-left: 280px;
+            flex: 1;
+            padding: 40px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .page-title h2 {
+            font-size: 28px;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-download-sample,
+        .btn-upload-excel {
+            padding: 12px 20px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .btn-download-sample:hover,
+        .btn-upload-excel:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .btn-add-student {
+            font-size: 28px;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .breadcrumb {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+
+        .breadcrumb a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        .btn-add-student {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .btn-add-student:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        /* 필터 영역 */
+        .filter-section {
+            background: white;
+            padding: 20px 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        .filter-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .filter-section label {
+            font-size: 14px;
+            color: #555;
+            font-weight: 600;
+        }
+
+        .filter-section select {
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            background: white;
+            cursor: pointer;
+            min-width: 180px;
+            transition: all 0.3s;
+        }
+
+        .filter-section select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn-reset-password {
+            padding: 10px 20px;
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .btn-reset-password:hover:not(:disabled) {
+            background: #ee5a52;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 107, 107, 0.4);
+        }
+
+        .btn-reset-password:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        /* 테이블 */
+        .table-section {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        th {
+            padding: 18px 20px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        th:first-child {
+            width: 60px;
+            text-align: center;
+        }
+
+        th:nth-child(2) {
+            width: 80px;
+            text-align: center;
+        }
+
+        th:nth-child(6) {
+            width: 100px;
+            text-align: center;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid #f0f0f0;
+            transition: all 0.2s;
+        }
+
+        tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        tbody tr.selected {
+            background: #e3f2fd;
+        }
+
+        td {
+            padding: 16px 20px;
+            font-size: 14px;
+            color: #2c3e50;
+        }
+
+        td:first-child {
+            text-align: center;
+        }
+
+        td:nth-child(2) {
+            text-align: center;
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        td:nth-child(6) {
+            text-align: center;
+        }
+
+        /* 체크박스 */
+        .checkbox-wrapper {
+            display: inline-block;
+            position: relative;
+        }
+
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #667eea;
+        }
+
+        /* 비밀번호 필드 */
+        .password-field {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .password-text {
+            font-family: monospace;
+            color: #555;
+        }
+
+        .btn-toggle-password {
+            padding: 4px 8px;
+            background: #f0f0f0;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+
+        .btn-toggle-password:hover {
+            background: #e0e0e0;
+        }
+
+        /* 수정 버튼 */
+        .btn-edit {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: #ffa726;
+            color: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-edit:hover {
+            background: #fb8c00;
+            transform: scale(1.1);
+        }
+
+        /* 하단 액션 */
+        .bottom-actions {
+            position: fixed;
+            bottom: 40px;
+            right: 40px;
+            z-index: 100;
+        }
+
+        .btn-delete-selected {
+            padding: 15px 30px;
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(255, 107, 107, 0.4);
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .btn-delete-selected:hover {
+            background: #ee5a52;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.5);
+        }
+
+        .btn-delete-selected:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .delete-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #ff3838;
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 700;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        /* 빈 상태 */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #95a5a6;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+
+        .empty-state p {
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        /* 모달 */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            padding: 0;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+            padding: 25px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            font-size: 20px;
+            color: #2c3e50;
+        }
+
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: #f0f0f0;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            color: #666;
+            transition: all 0.2s;
+        }
+
+        .modal-close:hover {
+            background: #e0e0e0;
+        }
+
+        .modal-body {
+            padding: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .modal-footer {
+            padding: 20px 25px;
+            border-top: 1px solid #f0f0f0;
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .modal-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .modal-btn-cancel {
+            background: #f0f0f0;
+            color: #666;
+        }
+
+        .modal-btn-cancel:hover {
+            background: #e0e0e0;
+        }
+
+        .modal-btn-save {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .modal-btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 사이드바 -->
+        <div class="sidebar">
+            <div class="sidebar-logo">
+                <h1>🎯 YBM 수학 문제은행</h1>
+                <p>AI 기반 맞춤형 문제 생성 시스템</p>
+            </div>
+
+            <div class="menu-section">
+                <div class="menu-section-title">학급 관리</div>
+                <a href="teacher-create.html" class="menu-item">
+                    ➕ 학급 생성
+                </a>
+                <a href="teacher-class-list.html" class="menu-item">
+                    🏫 학급 목록
+                </a>
+            </div>
+
+            <div class="menu-section">
+                <div class="menu-section-title">평가 관리</div>
+                <a href="teacher-select-content.html" class="menu-item">
+                    📝 문제 출제
+                </a>
+                <a href="teacher-history.html" class="menu-item">
+                    📋 평가 결과
+                </a>
+                <a href="teacher-class-comparison.html" class="menu-item">
+                    📊 반별 학습 비교
+                </a>
+            </div>
+
+            <div class="menu-section">
+                <div class="menu-section-title">학생 관리</div>
+                <a href="teacher-student-list.html" class="menu-item active">
+                    👨‍🎓 학생 목록
+                </a>
+                <a href="teacher-student-record.html" class="menu-item">
+                    📊 개인별 성적
+                </a>
+            </div>
+        </div>
+
+        <!-- 메인 콘텐츠 -->
+        <div class="main-content">
+            <div class="page-header">
+                <div class="page-title">
+                    <h2>👨‍🎓 학생 현황</h2>
+                    <div class="breadcrumb">
+                        <a href="teacher-class-list.html">홈</a> / 학생 관리 / 학생 목록
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="btn-download-sample" onclick="downloadSample()">
+                        📥 샘플 다운로드
+                    </button>
+                    <button class="btn-upload-excel" onclick="document.getElementById('excelFile').click()">
+                        📤 엑셀 업로드
+                    </button>
+                    <input type="file" id="excelFile" accept=".xlsx, .xls" style="display: none;" onchange="uploadExcel(event)">
+                    <button class="btn-add-student" onclick="openAddModal()">
+                        ➕ 학생 추가
+                    </button>
+                </div>
+            </div>
+
+            <!-- 학급 선택 -->
+            <div class="filter-section">
+                <div class="filter-left">
+                    <label for="classSelect">학급 선택</label>
+                    <select id="classSelect" onchange="loadStudents()">
+                        <option value="1-1">1학년 1반</option>
+                        <option value="1-2">1학년 2반</option>
+                        <option value="2-1">2학년 1반</option>
+                        <option value="2-3">2학년 3반</option>
+                        <option value="3-2">3학년 2반</option>
+                    </select>
+                </div>
+                <button class="btn-reset-password" onclick="resetAllPasswords()" id="resetPasswordBtn">
+                    🔄 전체 비밀번호 초기화
+                </button>
+            </div>
+
+            <!-- 학생 목록 테이블 -->
+            <div class="table-section">
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>
+                                    <input type="checkbox" id="selectAll" onchange="toggleSelectAll()">
+                                </th>
+                                <th>번호</th>
+                                <th>이름</th>
+                                <th>비밀번호</th>
+                                <th>학생 등록일</th>
+                                <th>수정</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentTableBody">
+                            <!-- 동적으로 생성 -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 삭제 버튼 -->
+            <div class="bottom-actions">
+                <button class="btn-delete-selected" id="deleteBtn" onclick="deleteSelected()" disabled>
+                    🗑️ 삭제하기
+                    <span class="delete-badge" id="deleteBadge" style="display: none;">0</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 학생 추가/수정 모달 -->
+    <div class="modal-overlay" id="studentModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">학생 추가</h3>
+                <button class="modal-close" onclick="closeModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="studentName">이름</label>
+                    <input type="text" id="studentName" placeholder="학생 이름을 입력하세요">
+                </div>
+                <div class="form-group">
+                    <label for="studentPassword">비밀번호</label>
+                    <input type="text" id="studentPassword" placeholder="비밀번호를 입력하세요 (예: 1234)">
+                </div>
+                <div class="form-group">
+                    <label for="studentClass">학급</label>
+                    <select id="studentClass">
+                        <option value="1-1">1학년 1반</option>
+                        <option value="1-2">1학년 2반</option>
+                        <option value="2-1">2학년 1반</option>
+                        <option value="2-3">2학년 3반</option>
+                        <option value="3-2">3학년 2반</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn modal-btn-cancel" onclick="closeModal()">취소</button>
+                <button class="modal-btn modal-btn-save" onclick="saveStudent()">💾 저장</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 학생 데이터
+        let students = [
+            { id: 1, name: '김서연', password: '1234', class: '1-1', registeredDate: '2025-12-16' },
+            { id: 2, name: '이준호', password: '5678', class: '1-1', registeredDate: '2025-12-16' },
+            { id: 3, name: '김민수', password: '4321', class: '1-2', registeredDate: '2025-12-10' },
+            { id: 4, name: '이지은', password: '8765', class: '1-2', registeredDate: '2025-12-10' },
+            { id: 5, name: '박서준', password: '1111', class: '2-1', registeredDate: '2025-12-12' },
+            { id: 6, name: '최유진', password: '2222', class: '2-1', registeredDate: '2025-12-12' },
+            { id: 7, name: '정하늘', password: '3333', class: '2-3', registeredDate: '2025-12-14' },
+            { id: 8, name: '강민재', password: '4444', class: '2-3', registeredDate: '2025-12-14' },
+            { id: 9, name: '윤서아', password: '5555', class: '3-2', registeredDate: '2025-12-15' },
+            { id: 10, name: '임도현', password: '6666', class: '3-2', registeredDate: '2025-12-15' }
+        ];
+
+        let selectedStudents = new Set();
+        let currentEditingId = null;
+        let passwordVisibility = {};
+
+        function loadStudents() {
+            const classSelect = document.getElementById('classSelect');
+            const selectedClass = classSelect.value;
+            const tbody = document.getElementById('studentTableBody');
+
+            const filteredStudents = students.filter(s => s.class === selectedClass);
+
+            if (filteredStudents.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6">
+                            <div class="empty-state">
+                                <div class="empty-state-icon">📭</div>
+                                <p>등록된 학생이 없습니다.</p>
+                                <p style="font-size: 14px; color: #bbb;">학생을 추가해주세요.</p>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = filteredStudents.map((student, index) => {
+                const isSelected = selectedStudents.has(student.id);
+                const showPassword = passwordVisibility[student.id] || false;
+                
+                return `
+                    <tr class="${isSelected ? 'selected' : ''}">
+                        <td>
+                            <input type="checkbox" 
+                                   ${isSelected ? 'checked' : ''} 
+                                   onchange="toggleStudent(${student.id})">
+                        </td>
+                        <td>${index + 1}</td>
+                        <td><strong>${student.name}</strong></td>
+                        <td>
+                            <div class="password-field">
+                                <span class="password-text">${showPassword ? student.password : '****'}</span>
+                                <button class="btn-toggle-password" onclick="togglePassword(${student.id})">
+                                    ${showPassword ? '👁️' : '🔒'}
+                                </button>
+                            </div>
+                        </td>
+                        <td>${student.registeredDate}</td>
+                        <td>
+                            <button class="btn-edit" onclick="editStudent(${student.id})" title="수정">
+                                ✏️
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            updateSelectAllCheckbox();
+        }
+
+        function toggleStudent(id) {
+            if (selectedStudents.has(id)) {
+                selectedStudents.delete(id);
+            } else {
+                selectedStudents.add(id);
+            }
+            updateDeleteButton();
+            loadStudents();
+        }
+
+        function toggleSelectAll() {
+            const selectAllCheckbox = document.getElementById('selectAll');
+            const classSelect = document.getElementById('classSelect');
+            const selectedClass = classSelect.value;
+            const filteredStudents = students.filter(s => s.class === selectedClass);
+
+            if (selectAllCheckbox.checked) {
+                filteredStudents.forEach(s => selectedStudents.add(s.id));
+            } else {
+                filteredStudents.forEach(s => selectedStudents.delete(s.id));
+            }
+
+            updateDeleteButton();
+            loadStudents();
+        }
+
+        function updateSelectAllCheckbox() {
+            const classSelect = document.getElementById('classSelect');
+            const selectedClass = classSelect.value;
+            const filteredStudents = students.filter(s => s.class === selectedClass);
+            const selectAllCheckbox = document.getElementById('selectAll');
+
+            if (filteredStudents.length === 0) {
+                selectAllCheckbox.checked = false;
+                selectAllCheckbox.disabled = true;
+                return;
+            }
+
+            selectAllCheckbox.disabled = false;
+            const allSelected = filteredStudents.every(s => selectedStudents.has(s.id));
+            selectAllCheckbox.checked = allSelected;
+        }
+
+        function updateDeleteButton() {
+            const deleteBtn = document.getElementById('deleteBtn');
+            const deleteBadge = document.getElementById('deleteBadge');
+            const count = selectedStudents.size;
+
+            if (count > 0) {
+                deleteBtn.disabled = false;
+                deleteBadge.textContent = count;
+                deleteBadge.style.display = 'flex';
+            } else {
+                deleteBtn.disabled = true;
+                deleteBadge.style.display = 'none';
+            }
+        }
+
+        function togglePassword(id) {
+            passwordVisibility[id] = !passwordVisibility[id];
+            loadStudents();
+        }
+
+        function deleteSelected() {
+            if (selectedStudents.size === 0) return;
+
+            const count = selectedStudents.size;
+            if (confirm(`선택한 ${count}명의 학생을 삭제하시겠습니까?`)) {
+                students = students.filter(s => !selectedStudents.has(s.id));
+                selectedStudents.clear();
+                updateDeleteButton();
+                loadStudents();
+                alert('삭제되었습니다.');
+            }
+        }
+
+        function openAddModal() {
+            currentEditingId = null;
+            document.getElementById('modalTitle').textContent = '학생 추가';
+            document.getElementById('studentName').value = '';
+            document.getElementById('studentPassword').value = '';
+            document.getElementById('studentClass').value = document.getElementById('classSelect').value;
+            document.getElementById('studentModal').classList.add('show');
+        }
+
+        function editStudent(id) {
+            const student = students.find(s => s.id === id);
+            if (!student) return;
+
+            currentEditingId = id;
+            document.getElementById('modalTitle').textContent = '학생 정보 수정';
+            document.getElementById('studentName').value = student.name;
+            document.getElementById('studentPassword').value = student.password;
+            document.getElementById('studentClass').value = student.class;
+            document.getElementById('studentModal').classList.add('show');
+        }
+
+        function saveStudent() {
+            const name = document.getElementById('studentName').value.trim();
+            const password = document.getElementById('studentPassword').value.trim();
+            const classValue = document.getElementById('studentClass').value;
+
+            if (!name) {
+                alert('이름을 입력해주세요.');
+                return;
+            }
+
+            if (!password) {
+                alert('비밀번호를 입력해주세요.');
+                return;
+            }
+
+            if (currentEditingId) {
+                // 수정
+                const student = students.find(s => s.id === currentEditingId);
+                if (student) {
+                    student.name = name;
+                    student.password = password;
+                    student.class = classValue;
+                }
+                alert('수정되었습니다.');
+            } else {
+                // 추가
+                const newId = Math.max(...students.map(s => s.id), 0) + 1;
+                const today = new Date().toISOString().split('T')[0];
+                students.push({
+                    id: newId,
+                    name: name,
+                    password: password,
+                    class: classValue,
+                    registeredDate: today
+                });
+                alert('추가되었습니다.');
+            }
+
+            closeModal();
+            
+            // 추가/수정된 학생의 학급으로 이동
+            document.getElementById('classSelect').value = classValue;
+            loadStudents();
+        }
+
+        function closeModal() {
+            document.getElementById('studentModal').classList.remove('show');
+        }
+
+        // 모달 오버레이 클릭 시 닫기
+        document.getElementById('studentModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // 초기 로드
+        loadStudents();
+
+        // 전체 비밀번호 초기화
+        function resetAllPasswords() {
+            const classSelect = document.getElementById('classSelect');
+            const selectedClass = classSelect.value;
+
+            if (!selectedClass) {
+                alert('학급을 선택해주세요.');
+                return;
+            }
+
+            const filteredStudents = students.filter(s => s.class === selectedClass);
+            
+            if (filteredStudents.length === 0) {
+                alert('해당 학급에 학생이 없습니다.');
+                return;
+            }
+
+            const className = classSelect.options[classSelect.selectedIndex].text;
+            const confirmMessage = `${className}의 모든 학생(${filteredStudents.length}명)의 비밀번호를 '0000'으로 초기화하시겠습니까?`;
+
+            if (confirm(confirmMessage)) {
+                filteredStudents.forEach(student => {
+                    student.password = '0000';
+                });
+
+                alert(`${filteredStudents.length}명의 비밀번호가 '0000'으로 초기화되었습니다.`);
+                loadStudents();
+            }
+        }
+
+        // 샘플 엑셀 다운로드
+        function downloadSample() {
+            // 샘플 데이터
+            const sampleData = [
+                { '학생번호': 1, '이름': '홍길동' },
+                { '학생번호': 2, '이름': '김철수' },
+                { '학생번호': 3, '이름': '이영희' },
+                { '학생번호': 4, '이름': '박민수' },
+                { '학생번호': 5, '이름': '최지원' }
+            ];
+
+            // 워크북 생성
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.json_to_sheet(sampleData);
+
+            // 컬럼 너비 설정
+            ws['!cols'] = [
+                { wch: 12 },  // 학생번호
+                { wch: 15 }   // 이름
+            ];
+
+            XLSX.utils.book_append_sheet(wb, ws, '학생목록');
+
+            // 파일 다운로드
+            XLSX.writeFile(wb, 'sample_student_list.xlsx');
+        }
+
+        // 엑셀 업로드 처리
+        function uploadExcel(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    
+                    // 첫 번째 시트 읽기
+                    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const jsonData = XLSX.utils.sheet_to_json(firstSheet);
+
+                    if (jsonData.length === 0) {
+                        alert('엑셀 파일에 데이터가 없습니다.');
+                        return;
+                    }
+
+                    // 현재 선택된 학급
+                    const selectedClass = document.getElementById('classSelect').value;
+                    
+                    // 데이터 검증 및 변환
+                    let addedCount = 0;
+                    let skippedCount = 0;
+                    const today = new Date().toISOString().split('T')[0];
+                    const newId = Math.max(...students.map(s => s.id), 0) + 1;
+
+                    jsonData.forEach((row, index) => {
+                        const name = row['이름'] || row['name'] || '';
+                        
+                        if (!name || name.trim() === '') {
+                            skippedCount++;
+                            return;
+                        }
+
+                        // 중복 체크 (같은 반에 같은 이름)
+                        const exists = students.some(s => 
+                            s.class === selectedClass && s.name === name.trim()
+                        );
+
+                        if (exists) {
+                            skippedCount++;
+                            return;
+                        }
+
+                        // 학생 추가
+                        students.push({
+                            id: newId + addedCount,
+                            name: name.trim(),
+                            password: '0000',  // 기본 비밀번호
+                            class: selectedClass,
+                            registeredDate: today
+                        });
+                        addedCount++;
+                    });
+
+                    // 결과 알림
+                    let message = `총 ${addedCount}명의 학생이 추가되었습니다.`;
+                    if (skippedCount > 0) {
+                        message += `\n${skippedCount}명은 건너뛰었습니다. (빈 이름 또는 중복)`;
+                    }
+                    alert(message);
+
+                    // 테이블 새로고침
+                    loadStudents();
+
+                    // 파일 입력 초기화
+                    event.target.value = '';
+
+                } catch (error) {
+                    console.error('엑셀 파일 처리 오류:', error);
+                    alert('엑셀 파일을 읽는 중 오류가 발생했습니다.\n파일 형식을 확인해주세요.');
+                }
+            };
+
+            reader.readAsArrayBuffer(file);
+        }
+    </script>
+</body>
+</html>

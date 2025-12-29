@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>학생 입장 테스트</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; }
+        .student { padding: 10px; margin: 5px; background: #e3f2fd; border-radius: 5px; display: inline-block; }
+    </style>
+</head>
+<body>
+    <h1>학생 입장 테스트</h1>
+    <div id="count">0명</div>
+    <div id="students"></div>
+    
+    <script>
+        console.log('스크립트 시작!');
+        
+        const studentNames = [
+            '김민수', '이지은', '박서준', '최유진', '정하늘',
+            '강민재', '윤서아', '임도현', '한소희', '송지호',
+            '오현우', '장서연', '배준영', '신예린', '홍길동',
+            '김태희', '이준호', '박민지', '최수진', '정우성',
+            '강동원', '윤아름', '임수빈', '한지민', '송혜교',
+            '오승아', '장도연', '배성우', '신민아', '홍수아'
+        ];
+        
+        let students = [];
+        let nameIndex = 0;
+        
+        function render() {
+            const container = document.getElementById('students');
+            const count = document.getElementById('count');
+            
+            container.innerHTML = students.map(name => 
+                `<div class="student">${name}</div>`
+            ).join('');
+            
+            count.textContent = `${students.length}명`;
+            console.log(`현재 ${students.length}명 입장`);
+        }
+        
+        // 초기 5명
+        for (let i = 0; i < 5; i++) {
+            students.push(studentNames[i]);
+            nameIndex++;
+        }
+        render();
+        console.log('초기 5명 입장 완료');
+        
+        // 2초마다 추가
+        const interval = setInterval(() => {
+            if (nameIndex < studentNames.length && students.length < 30) {
+                students.push(studentNames[nameIndex]);
+                nameIndex++;
+                render();
+                console.log(`${students[students.length-1]} 입장!`);
+                
+                if (students.length >= 30) {
+                    clearInterval(interval);
+                    console.log('30명 도달!');
+                }
+            }
+        }, 2000);
+    </script>
+</body>
+</html>

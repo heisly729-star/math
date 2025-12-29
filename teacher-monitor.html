@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>실시간 모니터링 - YBM 수학 문제은행</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Toto, sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* 사이드바 */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 30px;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-logo h1 {
+            font-size: 22px;
+            margin-bottom: 8px;
+        }
+
+        .sidebar-logo p {
+            opacity: 0.9;
+            font-size: 13px;
+            margin-bottom: 30px;
+        }
+
+        .menu-section {
+            margin-bottom: 25px;
+        }
+
+        .menu-section-title {
+            font-size: 12px;
+            opacity: 0.7;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .menu-item {
+            display: block;
+            padding: 12px 15px;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            margin-bottom: 5px;
+            transition: all 0.3s;
+            background: rgba(255,255,255,0.1);
+        }
+
+        .menu-item:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateX(5px);
+        }
+
+        .menu-item.active {
+            background: rgba(255,255,255,0.25);
+            font-weight: 600;
+        }
+
+        /* 메인 콘텐츠 */
+        .main-content {
+            margin-left: 280px;
+            flex: 1;
+            padding: 40px 60px;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .page-title h2 {
+            font-size: 32px;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .session-header {
+            font-size: 16px;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 14px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-end {
+            background: #fee;
+            color: #e74c3c;
+        }
+
+        .btn-end:hover {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-results {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        /* 통계 카드 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .stat-card-label {
+            font-size: 13px;
+            color: #7f8c8d;
+            margin-bottom: 10px;
+        }
+
+        .stat-card-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .stat-card-value.highlight {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* 학생 그리드 */
+        .students-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .student-card {
+            background: white;
+            border: 2px solid #e1e8ed;
+            border-radius: 12px;
+            padding: 25px;
+            transition: all 0.3s;
+        }
+
+        .student-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .student-card.completed {
+            border-color: #4caf50;
+            background: #f1f8f4;
+        }
+
+        .student-card.in-progress {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .student-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .student-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .status-badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-waiting {
+            background: #fee;
+            color: #e74c3c;
+        }
+
+        .status-progress {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .status-done {
+            background: #e8f5e9;
+            color: #4caf50;
+        }
+
+        .student-progress {
+            margin-top: 15px;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: #7f8c8d;
+            margin-bottom: 8px;
+        }
+
+        .progress-bar-bg {
+            height: 8px;
+            background: #e1e8ed;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            transition: width 0.5s;
+        }
+
+        .student-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .mini-stat {
+            text-align: center;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .mini-stat-label {
+            font-size: 11px;
+            color: #7f8c8d;
+            margin-bottom: 5px;
+        }
+
+        .mini-stat-value {
+            font-size: 16px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+                <!-- 사이드바 -->
+        <div class="sidebar">
+            <div class="sidebar-logo">
+                <h1>🎯 YBM 수학 문제은행</h1>
+                <p>AI 기반 맞춤형 문제 생성 시스템</p>
+            </div>
+
+            <div class="menu-section">
+                <div class="menu-section-title">학급 관리</div>
+                <a href="teacher-create.html" class="menu-item">
+                    ➕ 학급 생성
+                </a>
+                <a href="teacher-class-list.html" class="menu-item">
+                    🏫 학급 목록
+                </a>
+            </div>
+
+            <div class="menu-section">
+                <div class="menu-section-title">평가 관리</div>
+                <a href="teacher-select-content.html" class="menu-item active">
+                    📝 문제 출제
+                </a>
+                <a href="teacher-history.html" class="menu-item">
+                    📋 평가 결과
+                </a>
+                <a href="teacher-class-comparison.html" class="menu-item">
+                    📊 반별 학습 비교
+                </a>
+            </div>
+
+            <div class="menu-section">
+                <div class="menu-section-title">학생 관리</div>
+                <a href="teacher-student-list.html" class="menu-item">
+                    👨‍🎓 학생 목록
+                </a>
+                <a href="teacher-student-record.html" class="menu-item">
+                    📊 개인별 성적
+                </a>
+            </div>
+        </div><!-- 메인 콘텐츠 -->
+        <div class="main-content">
+            <div class="top-bar">
+                <div class="page-title">
+                    <div class="session-header" id="sessionHeader">1학년 4반 | 중학교 수학 1 - I. 자연수의 성질</div>
+                    <h2>📊 실시간 학생 모니터링</h2>
+                </div>
+                <div class="action-buttons">
+                    <button class="btn btn-end" onclick="endSession()">
+                        ⏹ 평가 종료
+                    </button>
+                    <button class="btn btn-results" onclick="viewResults()">
+                        📈 결과 보기
+                    </button>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-card-label">총 참여 인원</div>
+                    <div class="stat-card-value highlight">15명</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-label">완료</div>
+                    <div class="stat-card-value" style="color: #4caf50;">8명</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-label">진행 중</div>
+                    <div class="stat-card-value" style="color: #2196f3;">4명</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-label">대기 중</div>
+                    <div class="stat-card-value" style="color: #ff9800;">3명</div>
+                </div>
+            </div>
+
+            <div class="students-grid" id="studentsList">
+                <!-- 학생 카드들이 동적으로 생성됩니다 -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const selectedInfo = JSON.parse(sessionStorage.getItem('selectedInfo') || '{}');
+        if (selectedInfo.textbook) {
+            document.getElementById('sessionHeader').textContent = 
+                `${selectedInfo.classText} | ${selectedInfo.textbook} - ${selectedInfo.unit}`;
+        }
+
+        const students = [
+            { name: '김민수', status: 'done', progress: 100, correct: 6, time: '12:34' },
+            { name: '이지은', status: 'done', progress: 100, correct: 5, time: '13:42' },
+            { name: '박서준', status: 'progress', progress: 83, correct: 5, time: '08:15' },
+            { name: '최유진', status: 'done', progress: 100, correct: 6, time: '11:20' },
+            { name: '정하늘', status: 'progress', progress: 67, correct: 4, time: '06:40' },
+            { name: '강민재', status: 'done', progress: 100, correct: 4, time: '14:55' },
+            { name: '윤서아', status: 'progress', progress: 50, correct: 3, time: '04:22' },
+            { name: '임도현', status: 'done', progress: 100, correct: 6, time: '10:08' },
+            { name: '한소희', status: 'done', progress: 100, correct: 5, time: '13:17' },
+            { name: '송지호', status: 'waiting', progress: 0, correct: 0, time: '-' },
+            { name: '오현우', status: 'progress', progress: 33, correct: 2, time: '03:55' },
+            { name: '장서연', status: 'done', progress: 100, correct: 6, time: '09:42' },
+            { name: '배준영', status: 'done', progress: 100, correct: 5, time: '12:05' },
+            { name: '신예린', status: 'waiting', progress: 0, correct: 0, time: '-' },
+            { name: '홍길동', status: 'waiting', progress: 0, correct: 0, time: '-' }
+        ];
+
+        function renderStudents() {
+            const container = document.getElementById('studentsList');
+            container.innerHTML = students.map(s => {
+                const statusText = {
+                    'done': '완료',
+                    'progress': '진행 중',
+                    'waiting': '대기 중'
+                };
+                const statusClass = {
+                    'done': 'status-done',
+                    'progress': 'status-progress',
+                    'waiting': 'status-waiting'
+                };
+                const cardClass = s.status === 'done' ? 'completed' : s.status === 'progress' ? 'in-progress' : '';
+
+                return `
+                    <div class="student-card ${cardClass}">
+                        <div class="student-header">
+                            <div class="student-name">${s.name}</div>
+                            <div class="status-badge ${statusClass[s.status]}">${statusText[s.status]}</div>
+                        </div>
+                        ${s.status !== 'waiting' ? `
+                            <div class="student-progress">
+                                <div class="progress-label">
+                                    <span>진행률</span>
+                                    <span><strong>${s.progress}%</strong></span>
+                                </div>
+                                <div class="progress-bar-bg">
+                                    <div class="progress-bar-fill" style="width: ${s.progress}%"></div>
+                                </div>
+                            </div>
+                            <div class="student-stats">
+                                <div class="mini-stat">
+                                    <div class="mini-stat-label">정답 수</div>
+                                    <div class="mini-stat-value">${s.correct}/6</div>
+                                </div>
+                                <div class="mini-stat">
+                                    <div class="mini-stat-label">소요 시간</div>
+                                    <div class="mini-stat-value">${s.time}</div>
+                                </div>
+                            </div>
+                        ` : `
+                            <div style="text-align: center; padding: 30px 0; color: #7f8c8d;">
+                                아직 참여하지 않았습니다
+                            </div>
+                        `}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function endSession() {
+            if (confirm('평가를 종료하시겠습니까?\n종료 후에는 학생들이 더 이상 참여할 수 없습니다.')) {
+                window.location.href = 'teacher-result.html';
+            }
+        }
+
+        function viewResults() {
+            window.location.href = 'teacher-result.html';
+        }
+
+        renderStudents();
+
+        // 실시간 업데이트 시뮬레이션
+        setInterval(() => {
+            // 실제로는 서버에서 데이터를 받아와 업데이트
+        }, 3000);
+    </script>
+</body>
+</html>

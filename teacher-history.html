@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>평가 결과 - YBM 수학 문제은행</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Toto, sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* 사이드바 */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 30px;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-logo h1 {
+            font-size: 22px;
+            margin-bottom: 8px;
+        }
+
+        .sidebar-logo p {
+            opacity: 0.9;
+            font-size: 13px;
+            margin-bottom: 30px;
+        }
+
+        .menu-section {
+            margin-bottom: 25px;
+        }
+
+        .menu-section-title {
+            font-size: 12px;
+            opacity: 0.7;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .menu-item {
+            display: block;
+            padding: 12px 15px;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            margin-bottom: 5px;
+            transition: all 0.3s;
+            background: rgba(255,255,255,0.1);
+        }
+
+        .menu-item:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateX(5px);
+        }
+
+        .menu-item.active {
+            background: rgba(255,255,255,0.25);
+            font-weight: 600;
+        }
+
+        /* 메인 콘텐츠 */
+        .main-content {
+            margin-left: 280px;
+            flex: 1;
+            padding: 40px 60px;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .page-title h2 {
+            font-size: 32px;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+
+        .page-title p {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+
+        .new-session-btn {
+            padding: 14px 28px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .new-session-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        /* 필터 영역 */
+        .filter-bar {
+            background: white;
+            padding: 25px 30px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .filters {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .filter-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #7f8c8d;
+            margin-bottom: 8px;
+        }
+
+        .filter-group select,
+        .filter-group input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 2px solid #e1e8ed;
+            border-radius: 10px;
+            font-size: 14px;
+            background: white;
+            transition: all 0.3s;
+        }
+
+        .filter-group select:focus,
+        .filter-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        /* 테이블 */
+        .table-container {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        thead th {
+            padding: 18px 20px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid #f0f3f7;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        tbody td {
+            padding: 20px;
+            font-size: 14px;
+            color: #2c3e50;
+        }
+
+        .session-id {
+            font-family: monospace;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .class-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            background: #e3f2fd;
+            color: #1976d2;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .date-text {
+            color: #7f8c8d;
+            font-size: 13px;
+        }
+
+        .score-good {
+            color: #4caf50;
+            font-weight: 600;
+        }
+
+        .score-average {
+            color: #ff9800;
+            font-weight: 600;
+        }
+
+        .score-low {
+            color: #f44336;
+            font-weight: 600;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn-small {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .view-btn {
+            background: #667eea;
+            color: white;
+        }
+
+        .delete-btn {
+            background: #fee;
+            color: #e74c3c;
+        }
+
+        .action-btn-small:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+        }
+
+        /* 페이지네이션 */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        .page-btn {
+            padding: 10px 16px;
+            border: 2px solid #e1e8ed;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s;
+            color: #2c3e50;
+        }
+
+        .page-btn:hover {
+            border-color: #667eea;
+            background: #667eea;
+            color: white;
+        }
+
+        .page-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .page-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            color: #7f8c8d;
+        }
+
+        .empty-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+
+        .empty-state h3 {
+            font-size: 20px;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+                <!-- 사이드바 -->
+        <div class="sidebar">
+            <div class="sidebar-logo">
+                <h1>🎯 YBM 수학 문제은행</h1>
+                <p>AI 기반 맞춤형 문제 생성 시스템</p>
+            </div>
+
+            <div class="menu-section">
+                <div class="menu-section-title">학급 관리</div>
+                <a href="teacher-create.html" class="menu-item">
+                    ➕ 학급 생성
+                </a>
+                <a href="teacher-class-list.html" class="menu-item">
+                    🏫 학급 목록
+                </a>
+            </div>
+
+            <div class="menu-section">
+                <div class="menu-section-title">평가 관리</div>
+                <a href="teacher-select-content.html" class="menu-item">
+                    📝 문제 출제
+                </a>
+                <a href="teacher-history.html" class="menu-item active">
+                    📋 평가 결과
+                </a>
+                <a href="teacher-class-comparison.html" class="menu-item">
+                    📊 반별 학습 비교
+                </a>
+            </div>
+
+            <div class="menu-section">
+                <div class="menu-section-title">학생 관리</div>
+                <a href="teacher-student-list.html" class="menu-item">
+                    👨‍🎓 학생 목록
+                </a>
+                <a href="teacher-student-record.html" class="menu-item">
+                    📊 개인별 성적
+                </a>
+            </div>
+        </div><!-- 메인 콘텐츠 -->
+        <div class="main-content">
+            <div class="top-bar">
+                <div class="page-title">
+                    <h2>📋 평가 결과 관리</h2>
+                    <p>과거 평가 결과를 확인하고 관리합니다</p>
+                </div>
+                <button class="new-session-btn" onclick="createNew()">
+                    ➕ 새 평가 만들기
+                </button>
+            </div>
+
+            <div class="filter-bar">
+                <div class="filters">
+                    <div class="filter-group">
+                        <label>🏫 학급</label>
+                        <select id="filterClass">
+                            <option value="">전체</option>
+                            <option value="1-1">1학년 1반</option>
+                            <option value="1-2">1학년 2반</option>
+                            <option value="1-3">1학년 3반</option>
+                            <option value="1-4">1학년 4반</option>
+                            <option value="2-1">2학년 1반</option>
+                            <option value="2-2">2학년 2반</option>
+                            <option value="3-1">3학년 1반</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>📖 교과서</label>
+                        <select id="filterTextbook">
+                            <option value="">전체</option>
+                            <option value="middle1">중학교 수학 1</option>
+                            <option value="middle2">중학교 수학 2</option>
+                            <option value="middle3">중학교 수학 3</option>
+                            <option value="high1">고등학교 수학 (상)</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>📅 기간</label>
+                        <select id="filterPeriod">
+                            <option value="all">전체</option>
+                            <option value="week">최근 1주</option>
+                            <option value="month" selected>최근 1개월</option>
+                            <option value="3months">최근 3개월</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>🔍 검색</label>
+                        <input type="text" placeholder="세션 ID 또는 단원명..." id="searchInput">
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>세션 ID</th>
+                            <th>학급</th>
+                            <th>교과서 / 단원</th>
+                            <th>일시</th>
+                            <th>참여자</th>
+                            <th>문항 수</th>
+                            <th>평균 점수</th>
+                            <th>평균 시간</th>
+                            <th>액션</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sessionTable">
+                        <!-- 세션 목록이 여기에 동적으로 생성됩니다 -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pagination">
+                <button class="page-btn" onclick="changePage(-1)">‹ 이전</button>
+                <button class="page-btn active">1</button>
+                <button class="page-btn">2</button>
+                <button class="page-btn">3</button>
+                <button class="page-btn" onclick="changePage(1)">다음 ›</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const sessions = [
+            { id: 'MATH-2024-024', date: '2024-12-28', time: '14:30', classRoom: '1-4', classText: '1학년 4반', textbook: '중학교 수학 1', unit: 'I. 자연수의 성질', chapter: '1. 소인수분해', students: 15, questions: 6, avgScore: 78.3, avgTime: '13:24' },
+            { id: 'MATH-2024-023', date: '2024-12-27', time: '10:15', classRoom: '1-4', classText: '1학년 4반', textbook: '중학교 수학 1', unit: 'I. 자연수의 성질', chapter: '2. 최대공약수와 최소공배수', students: 14, questions: 8, avgScore: 82.1, avgTime: '15:42' },
+            { id: 'MATH-2024-022', date: '2024-12-26', time: '13:20', classRoom: '1-3', classText: '1학년 3반', textbook: '중학교 수학 1', unit: 'II. 정수와 유리수', chapter: '1. 정수와 유리수', students: 16, questions: 7, avgScore: 71.4, avgTime: '14:18' },
+            { id: 'MATH-2024-021', date: '2024-12-23', time: '11:00', classRoom: '2-1', classText: '2학년 1반', textbook: '중학교 수학 2', unit: 'I. 유리수와 순환소수', chapter: '1. 유리수와 순환소수', students: 15, questions: 6, avgScore: 85.0, avgTime: '12:05' },
+            { id: 'MATH-2024-020', date: '2024-12-20', time: '09:30', classRoom: '1-2', classText: '1학년 2반', textbook: '중학교 수학 1', unit: 'III. 문자와 식', chapter: '1. 문자의 사용과 식의 계산', students: 13, questions: 8, avgScore: 76.9, avgTime: '16:33' },
+            { id: 'MATH-2024-019', date: '2024-12-19', time: '14:45', classRoom: '1-1', classText: '1학년 1반', textbook: '중학교 수학 1', unit: 'III. 문자와 식', chapter: '2. 일차방정식', students: 15, questions: 7, avgScore: 80.5, avgTime: '13:52' },
+            { id: 'MATH-2024-018', date: '2024-12-18', time: '10:20', classRoom: '2-2', classText: '2학년 2반', textbook: '중학교 수학 2', unit: 'II. 식의 계산', chapter: '1. 지수법칙', students: 14, questions: 6, avgScore: 88.2, avgTime: '11:27' },
+            { id: 'MATH-2024-017', date: '2024-12-16', time: '13:15', classRoom: '1-4', classText: '1학년 4반', textbook: '중학교 수학 1', unit: 'IV. 좌표평면과 그래프', chapter: '1. 순서쌍과 좌표', students: 16, questions: 5, avgScore: 73.1, avgTime: '10:45' }
+        ];
+
+        function getScoreClass(score) {
+            if (score >= 85) return 'score-good';
+            if (score >= 70) return 'score-average';
+            return 'score-low';
+        }
+
+        function renderSessions(filter = sessions) {
+            const tbody = document.getElementById('sessionTable');
+            
+            if (filter.length === 0) {
+                tbody.innerHTML = `
+                    <tr><td colspan="9">
+                        <div class="empty-state">
+                            <div class="empty-icon">📭</div>
+                            <h3>검색 결과가 없습니다</h3>
+                            <p>다른 조건으로 검색해보세요</p>
+                        </div>
+                    </td></tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = filter.map(s => `
+                <tr onclick="viewSession('${s.id}')">
+                    <td><span class="session-id">${s.id}</span></td>
+                    <td><span class="class-badge">${s.classText}</span></td>
+                    <td>
+                        <div>${s.textbook}</div>
+                        <div style="font-size:12px; color:#7f8c8d; margin-top:4px;">${s.unit}</div>
+                    </td>
+                    <td><span class="date-text">${s.date} ${s.time}</span></td>
+                    <td>${s.students}명</td>
+                    <td>${s.questions}문항</td>
+                    <td><span class="${getScoreClass(s.avgScore)}">${s.avgScore}점</span></td>
+                    <td>${s.avgTime}</td>
+                    <td>
+                        <div class="action-buttons" onclick="event.stopPropagation()">
+                            <button class="action-btn-small view-btn" onclick="viewSession('${s.id}')">📊 보기</button>
+                            <button class="action-btn-small delete-btn" onclick="deleteSession('${s.id}')">🗑️</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function viewSession(id) {
+            alert(`세션 ${id}의 상세 결과를 확인합니다.`);
+            window.location.href = 'teacher-result.html';
+        }
+
+        function deleteSession(id) {
+            if (confirm(`세션 ${id}를 삭제하시겠습니까?`)) {
+                alert('✅ 세션이 삭제되었습니다.');
+                const index = sessions.findIndex(s => s.id === id);
+                if (index > -1) {
+                    sessions.splice(index, 1);
+                    applyFilters();
+                }
+            }
+        }
+
+        function createNew() {
+            window.location.href = 'teacher-create.html';
+        }
+
+        function changePage(direction) {
+            alert(`페이지 이동: ${direction > 0 ? '다음' : '이전'}`);
+        }
+
+        function applyFilters() {
+            const classRoom = document.getElementById('filterClass').value;
+            const textbook = document.getElementById('filterTextbook').value;
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            
+            let filtered = sessions;
+            
+            if (classRoom) filtered = filtered.filter(s => s.classRoom === classRoom);
+            if (textbook) filtered = filtered.filter(s => s.textbook.includes(textbook === 'middle1' ? '중학교 수학 1' : textbook === 'middle2' ? '중학교 수학 2' : textbook === 'middle3' ? '중학교 수학 3' : '고등학교'));
+            if (search) filtered = filtered.filter(s => s.id.toLowerCase().includes(search) || s.unit.toLowerCase().includes(search) || s.chapter.toLowerCase().includes(search) || s.classText.toLowerCase().includes(search));
+            
+            renderSessions(filtered);
+        }
+
+        document.getElementById('filterClass').addEventListener('change', applyFilters);
+        document.getElementById('filterTextbook').addEventListener('change', applyFilters);
+        document.getElementById('filterPeriod').addEventListener('change', applyFilters);
+        document.getElementById('searchInput').addEventListener('input', applyFilters);
+
+        renderSessions();
+    </script>
+</body>
+</html>

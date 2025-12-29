@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>문제 출제 - YBM 수학 문제은행</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Toto, sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* 사이드바 */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 30px;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-logo h1 {
+            font-size: 22px;
+            margin-bottom: 8px;
+        }
+
+        .sidebar-logo p {
+            opacity: 0.9;
+            font-size: 13px;
+            margin-bottom: 30px;
+        }
+
+        .menu-section {
+            margin-bottom: 25px;
+        }
+
+        .menu-section-title {
+            font-size: 12px;
+            opacity: 0.7;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .menu-item {
+            display: block;
+            padding: 12px 15px;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            margin-bottom: 5px;
+            transition: all 0.3s;
+            background: rgba(255,255,255,0.1);
+        }
+
+        .menu-item:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateX(5px);
+        }
+
+        .menu-item.active {
+            background: rgba(255,255,255,0.25);
+            font-weight: 600;
+        }
+
+        /* 메인 콘텐츠 */
+        .main-content {
+            margin-left: 280px;
+            flex: 1;
+            padding: 40px 60px;
+            max-width: 1600px;
+        }
+
+        .page-header {
+            margin-bottom: 40px;
+        }
+
+        .page-header h2 {
+            font-size: 32px;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+
+        .breadcrumb {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+
+        .breadcrumb a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        .breadcrumb a:hover {
+            text-decoration: underline;
+        }
+
+        /* 폼 */
+        .form-container {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.06);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .form-grid .form-group {
+            margin-bottom: 0;
+        }
+
+        .form-group {
+            margin-bottom: 30px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 15px;
+        }
+
+        .form-group select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e1e8ed;
+            border-radius: 10px;
+            font-size: 15px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .form-group select:hover {
+            border-color: #667eea;
+        }
+
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        /* 난이도 선택 */
+        .difficulty-section {
+            margin-top: 40px;
+            padding-top: 40px;
+            border-top: 2px solid #f0f3f7;
+        }
+
+        .difficulty-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            max-width: 800px;
+        }
+
+        .difficulty-btn {
+            padding: 30px 20px;
+            border: 2px solid #e1e8ed;
+            border-radius: 12px;
+            background: white;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: 600;
+            transition: all 0.3s;
+            text-align: center;
+            color: #2c3e50;
+        }
+
+        .difficulty-btn:hover {
+            border-color: #667eea;
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        .difficulty-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+        }
+
+        .difficulty-btn.easy.active {
+            background: linear-gradient(135deg, #56CCF2 0%, #2F80ED 100%);
+            border-color: #56CCF2;
+        }
+
+        .difficulty-btn.hard.active {
+            background: linear-gradient(135deg, #F2994A 0%, #F2C94C 100%);
+            border-color: #F2994A;
+        }
+
+        .difficulty-btn small {
+            display: block;
+            font-size: 13px;
+            font-weight: normal;
+            margin-top: 8px;
+            opacity: 0.8;
+        }
+
+        .info-box {
+            background: #f0f4ff;
+            border-left: 4px solid #667eea;
+            padding: 20px 24px;
+            border-radius: 8px;
+            margin: 30px 0;
+        }
+
+        .info-box p {
+            color: #4a5568;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .submit-section {
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 2px solid #f0f3f7;
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 18px 40px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-secondary {
+            background: #f0f3f7;
+            color: #2c3e50;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+                <!-- 사이드바 -->
+        <div class="sidebar">
+            <div class="sidebar-logo">
+                <h1>🎯 YBM 수학 문제은행</h1>
+                <p>AI 기반 맞춤형 문제 생성 시스템</p>
+            </div>
+
+            <div class="menu-section">
+                <div class="menu-section-title">학급 관리</div>
+                <a href="teacher-create.html" class="menu-item">
+                    ➕ 학급 생성
+                </a>
+                <a href="teacher-class-list.html" class="menu-item">
+                    🏫 학급 목록
+                </a>
+            </div>
+
+            <div class="menu-section">
+                <div class="menu-section-title">평가 관리</div>
+                <a href="teacher-select-content.html" class="menu-item active">
+                    📝 문제 출제
+                </a>
+                <a href="teacher-history.html" class="menu-item">
+                    📋 평가 결과
+                </a>
+                <a href="teacher-class-comparison.html" class="menu-item">
+                    📊 반별 학습 비교
+                </a>
+            </div>
+
+            <div class="menu-section">
+                <div class="menu-section-title">학생 관리</div>
+                <a href="teacher-student-list.html" class="menu-item">
+                    👨‍🎓 학생 목록
+                </a>
+                <a href="teacher-student-record.html" class="menu-item">
+                    📊 개인별 성적
+                </a>
+            </div>
+        </div><!-- 메인 콘텐츠 -->
+        <div class="main-content">
+            <div class="page-header">
+                <h2>문제 출제하기</h2>
+                <div class="breadcrumb">
+                    <a href="teacher-create.html">홈</a> / <a href="teacher-create.html">학급 관리</a> / 문제 출제
+                </div>
+            </div>
+
+            <div class="form-container">
+                <form id="contentForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="unit">📚 단원 선택</label>
+                            <select id="unit" required>
+                                <option value="">단원을 선택하세요</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="chapter">📖 차시 선택</label>
+                            <select id="chapter" required disabled>
+                                <option value="">먼저 단원을 선택하세요</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>🎯 난이도 선택</label>
+                        <div class="difficulty-grid">
+                            <div class="difficulty-btn easy" onclick="selectDifficulty('easy')">
+                                <div style="font-size: 32px; margin-bottom: 10px;">😊</div>
+                                <div>하</div>
+                                <small style="display: block; margin-top: 8px; opacity: 0.8;">기본 개념</small>
+                            </div>
+                            <div class="difficulty-btn medium" onclick="selectDifficulty('medium')">
+                                <div style="font-size: 32px; margin-bottom: 10px;">🤔</div>
+                                <div>중</div>
+                                <small style="display: block; margin-top: 8px; opacity: 0.8;">표준 수준</small>
+                            </div>
+                            <div class="difficulty-btn hard" onclick="selectDifficulty('hard')">
+                                <div style="font-size: 32px; margin-bottom: 10px;">🔥</div>
+                                <div>상</div>
+                                <small style="display: block; margin-top: 8px; opacity: 0.8;">심화 문제</small>
+                            </div>
+                        </div>
+                        <input type="hidden" id="difficulty" required>
+                    </div>
+
+                    <button type="submit" class="btn" id="submitBtn" disabled>
+                        다음 단계: 학생 초대 →
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 예시 데이터 (항상 사용)
+        const sampleUnitData = {
+            'middle1': ['I. 자연수의 성질', 'II. 정수와 유리수', 'III. 문자와 식', 'IV. 좌표평면과 그래프'],
+            'middle2': ['I. 유리수와 순환소수', 'II. 식의 계산', 'III. 일차부등식', 'IV. 연립일차방정식'],
+            'middle3': ['I. 실수와 그 계산', 'II. 다항식의 곱셈과 인수분해', 'III. 이차방정식', 'IV. 이차함수']
+        };
+        
+        const sampleChapterData = {
+            'I. 자연수의 성질': ['1. 소인수분해', '2. 최대공약수와 최소공배수', '3. 정수와 유리수'],
+            'II. 정수와 유리수': ['1. 정수와 유리수', '2. 유리수의 계산'],
+            'III. 문자와 식': ['1. 문자의 사용과 식의 계산', '2. 일차방정식'],
+            'IV. 좌표평면과 그래프': ['1. 순서쌍과 좌표', '2. 그래프와 그 해석'],
+            'I. 유리수와 순환소수': ['1. 유리수와 순환소수', '2. 순환소수의 분수 표현'],
+            'II. 식의 계산': ['1. 단항식의 계산', '2. 다항식의 계산'],
+            'III. 일차부등식': ['1. 부등식의 성질', '2. 일차부등식의 풀이'],
+            'IV. 연립일차방정식': ['1. 연립방정식', '2. 연립방정식의 풀이']
+        };
+        
+        // 항상 예시 데이터 사용
+        let selectedClass = {
+            classRoom: '1-1',
+            classText: '1학년 1반',
+            textbook: 'middle1',
+            textbookText: '중학교 수학 1',
+            unitData: sampleUnitData,
+            chapterData: sampleChapterData
+        };
+        
+        sessionStorage.setItem('selectedClass', JSON.stringify(selectedClass));
+
+        const unitData = selectedClass.unitData;
+        const chapterData = selectedClass.chapterData;
+        
+        // 선택된 교과서의 단원 가져오기
+        const textbookCode = selectedClass.textbook;
+        const units = unitData[textbookCode];
+
+        console.log('📚 단원 데이터 로드:', units);
+
+        const unitSelect = document.getElementById('unit');
+        if (unitSelect && units) {
+            units.forEach(unit => {
+                const option = document.createElement('option');
+                option.value = unit;
+                option.textContent = unit;
+                unitSelect.appendChild(option);
+            });
+            console.log('✅ 단원 옵션 추가 완료:', unitSelect.options.length - 1, '개');
+        } else {
+            console.error('❌ 단원 select 요소를 찾을 수 없거나 데이터가 없습니다');
+        }
+
+        unitSelect.addEventListener('change', function() {
+            const chapterSelect = document.getElementById('chapter');
+            chapterSelect.disabled = false;
+            chapterSelect.innerHTML = '<option value="">차시를 선택하세요</option>';
+            
+            const selectedUnit = this.value;
+            const chapters = chapterData[selectedUnit] || [];
+            
+            chapters.forEach(chapter => {
+                const option = document.createElement('option');
+                option.value = chapter;
+                option.textContent = chapter;
+                chapterSelect.appendChild(option);
+            });
+            
+            checkFormComplete();
+        });
+
+        document.getElementById('chapter').addEventListener('change', checkFormComplete);
+
+        let selectedDifficulty = '';
+        
+        function selectDifficulty(level) {
+            selectedDifficulty = level;
+            document.getElementById('difficulty').value = level;
+            
+            document.querySelectorAll('.difficulty-btn').forEach(btn => btn.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+            
+            checkFormComplete();
+        }
+
+        function checkFormComplete() {
+            const unit = document.getElementById('unit').value;
+            const chapter = document.getElementById('chapter').value;
+            const difficulty = document.getElementById('difficulty').value;
+            const submitBtn = document.getElementById('submitBtn');
+            
+            if (unit && chapter && difficulty) {
+                submitBtn.disabled = false;
+            } else {
+                submitBtn.disabled = true;
+            }
+        }
+
+        document.getElementById('contentForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const unit = document.getElementById('unit').value;
+            const chapter = document.getElementById('chapter').value;
+            const difficulty = document.getElementById('difficulty').value;
+            
+            const selectedInfo = {
+                ...selectedClass,
+                unit,
+                chapter,
+                difficulty
+            };
+            
+            sessionStorage.setItem('selectedInfo', JSON.stringify(selectedInfo));
+            
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.textContent = '⏳ 학생 초대실로 이동 중...';
+            submitBtn.disabled = true;
+            
+            setTimeout(() => {
+                window.location.href = 'teacher-waiting-room.html';
+            }, 500);
+        });
+    </script>
+</body>
+</html>

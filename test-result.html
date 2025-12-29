@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>결과 분석 테스트</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; background: #f5f5f5; }
+        h2 { color: #667eea; }
+        .problem { padding: 15px; margin: 10px 0; background: white; border-radius: 8px; }
+        table { width: 100%; border-collapse: collapse; background: white; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
+        th { background: #667eea; color: white; }
+    </style>
+</head>
+<body>
+    <h1>📊 상세 결과 분석 테스트</h1>
+    
+    <h2>📝 문제별 정답률</h2>
+    <div id="problemAnalysis">로딩 중...</div>
+    
+    <h2>🎓 학생별 성적</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>순위</th>
+                <th>이름</th>
+                <th>점수</th>
+                <th>정답 수</th>
+            </tr>
+        </thead>
+        <tbody id="studentResults">
+            <tr><td colspan="4">로딩 중...</td></tr>
+        </tbody>
+    </table>
+    
+    <script>
+        console.log('✅ 스크립트 시작');
+        
+        const problems = [
+            { num: 1, text: "다음 중 소수가 아닌 것은?", correct: 14, total: 15 },
+            { num: 2, text: "24와 36의 최대공약수는?", correct: 13, total: 15 },
+            { num: 3, text: "2³ × 3² 의 값은?", correct: 12, total: 15 },
+            { num: 4, text: "60을 소인수분해하면?", correct: 10, total: 15 },
+            { num: 5, text: "12와 18의 최소공배수는?", correct: 11, total: 15 },
+            { num: 6, text: "다음 중 합성수인 것은?", correct: 15, total: 15 }
+        ];
+
+        const students = [
+            { rank: 1, name: '김민수', score: 100, correct: 6 },
+            { rank: 2, name: '최유진', score: 100, correct: 6 },
+            { rank: 3, name: '임도현', score: 100, correct: 6 },
+            { rank: 4, name: '장서연', score: 100, correct: 6 },
+            { rank: 5, name: '한소희', score: 83.3, correct: 5 },
+            { rank: 6, name: '이지은', score: 83.3, correct: 5 },
+            { rank: 7, name: '배준영', score: 83.3, correct: 5 },
+            { rank: 8, name: '박서준', score: 83.3, correct: 5 },
+            { rank: 9, name: '정하늘', score: 66.7, correct: 4 },
+            { rank: 10, name: '강민재', score: 66.7, correct: 4 },
+            { rank: 11, name: '윤서아', score: 50, correct: 3 },
+            { rank: 12, name: '오현우', score: 33.3, correct: 2 },
+            { rank: 13, name: '송지호', score: 16.7, correct: 1 },
+            { rank: 14, name: '신예린', score: 16.7, correct: 1 },
+            { rank: 15, name: '홍길동', score: 0, correct: 0 }
+        ];
+
+        console.log('문제 데이터:', problems.length, '개');
+        console.log('학생 데이터:', students.length, '명');
+
+        function renderProblems() {
+            const container = document.getElementById('problemAnalysis');
+            console.log('문제 렌더링 시작...');
+            
+            if (!container) {
+                console.error('❌ problemAnalysis 요소를 찾을 수 없음');
+                return;
+            }
+            
+            container.innerHTML = problems.map(p => {
+                const rate = (p.correct / p.total * 100).toFixed(1);
+                return `
+                    <div class="problem">
+                        <strong>${p.num}번.</strong> ${p.text} 
+                        <span style="color: #667eea; font-weight: bold;">정답률: ${rate}% (${p.correct}/${p.total}명)</span>
+                    </div>
+                `;
+            }).join('');
+            
+            console.log('✅ 문제 렌더링 완료:', problems.length, '개');
+        }
+
+        function renderStudents() {
+            const tbody = document.getElementById('studentResults');
+            console.log('학생 렌더링 시작...');
+            
+            if (!tbody) {
+                console.error('❌ studentResults 요소를 찾을 수 없음');
+                return;
+            }
+            
+            tbody.innerHTML = students.map(s => `
+                <tr>
+                    <td>${s.rank}</td>
+                    <td><strong>${s.name}</strong></td>
+                    <td>${s.score}점</td>
+                    <td>${s.correct}/6</td>
+                </tr>
+            `).join('');
+            
+            console.log('✅ 학생 렌더링 완료:', students.length, '명');
+        }
+
+        // 렌더링 실행
+        renderProblems();
+        renderStudents();
+        
+        console.log('✅ 모든 렌더링 완료!');
+    </script>
+</body>
+</html>
